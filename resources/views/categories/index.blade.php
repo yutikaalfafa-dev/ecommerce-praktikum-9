@@ -1,79 +1,65 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daftar Kategori</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body>
 
-<div class="container mt-5">
-    <h1>Daftar Kategori</h1>
+@extends('layouts.app')
 
-    {{-- PERBAIKAN 1: Menampilkan pesan sukses dari Controller (Session Flash) --}}
-    @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
+@section('content')
 
-    {{-- PERBAIKAN 2: Mengubah href="#" menjadi route yang benar --}}
-    <a href="{{ route('categories.create') }}" class="btn btn-primary mb-3">
-        Tambah Kategori
+<div class="d-flex justify-content-between mb-3">
+    <h3>Daftar Kategori</h3>
+
+    <a href="{{ route('categories.create') }}"
+       class="btn btn-primary">
+        + Tambah Kategori
     </a>
-
-    <table class="table table-bordered">
-        <thead class="table-dark">
-            <tr>
-                <th>#</th>
-                <th>Nama Kategori</th>
-                <th>Aksi</th>
-            </tr>
-        </thead>
-        <tbody>
-
-            {{-- Loop Data Kategori --}}
-            @forelse ($categories as $category)
-                <tr>
-                    <td>{{ $loop->iteration }}</td>
-                    <td>{{ $category->name }}</td>
-                    <td>
-                        <a href="{{ route('categories.edit', $category->id) }}"
-                           class="btn btn-warning btn-sm">
-                           Edit
-                        </a>
-
-                        {{-- PERBAIKAN 3: Menambahkan konfirmasi sebelum menghapus data --}}
-                        <form action="{{ route('categories.destroy', $category->id) }}"
-                              method="POST"
-                              style="display: inline-block;"
-                              onsubmit="return confirm('Yakin ingin menghapus kategori ini?');">
-
-                            @csrf
-                            @method('DELETE')
-
-                            <button type="submit" class="btn btn-danger btn-sm">
-                                Hapus
-                            </button>
-                        </form>
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="3" class="text-center">
-                        Data kategori tidak tersedia.
-                    </td>
-                </tr>
-            @endforelse
-
-        </tbody>
-    </table>
 </div>
 
-{{-- Tambahan Script Bootstrap agar tombol close (X) pada alert berfungsi --}}
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+@if(session('success'))
+    <div class="alert alert-success">
+        {{ session('success') }}
+    </div>
+@endif
 
-</body>
-</html>
+<table class="table table-bordered">
+    <thead class="table-dark">
+        <tr>
+            <th>No</th>
+            <th>Nama Kategori</th>
+            <th>Aksi</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @forelse($categories as $category)
+            <tr>
+                <td>{{ $loop->iteration }}</td>
+                <td>{{ $category->name }}</td>
+                <td>
+                    <a href="{{ route('categories.edit', $category->id) }}"
+                       class="btn btn-warning btn-sm">
+                        Edit
+                    </a>
+
+                    <form action="{{ route('categories.destroy', $category->id) }}"
+                          method="POST"
+                          class="d-inline">
+                        @csrf
+                        @method('DELETE')
+
+                        <button type="submit"
+                                class="btn btn-danger btn-sm"
+                                onclick="return confirm('Yakin ingin menghapus kategori ini?')">
+                            Hapus
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        @empty
+            <tr>
+                <td colspan="3" class="text-center">
+                    Data kategori belum tersedia.
+                </td>
+            </tr>
+        @endforelse
+    </tbody>
+</table>
+
+@endsection
